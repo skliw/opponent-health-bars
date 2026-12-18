@@ -1,14 +1,15 @@
 package com.opponenthealthbars;
 
 import java.awt.Dimension;
+import java.awt.Point;
 import java.util.List;
 import lombok.Value;
 
 /**
  * Size math for the bars' frame.
  * <p>
- * A frame reserves a list of slots stacked with fixed spacing. Each slot holds one bar plus optional text lines
- * above and below it. A bar's height is the unit height times the bar's weight, so resizing the frame
+ * A frame reserves a list of slots stacked with fixed spacing. Each slot holds one bar, or a row of bars of equal width
+ * side by side, plus optional text lines above and below. A bar's height is the unit height times the bar's weight, so resizing the frame
  * changes the unit and every bar scales together. Text rows have a fixed height from their text size.
  */
 final class FrameLayout
@@ -85,9 +86,74 @@ final class FrameLayout
 		return clamp(unit, MIN_BAR_HEIGHT, MAX_BAR_HEIGHT);
 	}
 
-	static int frameWidth(int width)
+	/**
+	 * @param setting the Bars per row setting; 0 for automatic: lying bars stack, upright bars all share one row
+	 * @return how many bars sit side by side when this many have room, never more than there are
+	 */
+	static int barsPerRow(int setting, int bars, boolean vertical)
 	{
-		return clamp(width, MIN_BAR_WIDTH, MAX_BAR_WIDTH);
+		if (setting <= 0)
+		{
+			return vertical ? Math.max(1, bars) : 1;
+		}
+		return Math.max(1, Math.min(setting, bars));
+	}
+
+	static int rows(int bars, int perRow)
+	{
+		return (bars + perRow - 1) / perRow;
+	}
+
+	/**
+	 * Where a bar goes in the horizontal frame, which a vertical layout then turns a quarter left: the frame's slots
+	 * run left to right on screen, and its columns bottom to top.
+	 *
+	 * @param rows how many rows the frame has room for
+	 * @param up whether new rows go above, and new upright bars on the left
+	 * @return the bar's column (x) and slot (y)
+	 */
+	static Point cell(int index, int perRow, int rows, boolean vertical, boolean up)
+	{
+		int inRow = index % perRow;
+		int row = index / perRow;
+		if (!vertical)
+		{
+			return new Point(inRow, row);
+		}
+		return new Point(up ? row : rows - 1 - row, inRow);
+	}
+
+	/**
+	 * @return how many bars are in the same row as this one
+	 */
+	static int barsInRow(int index, int bars, int perRow)
+	{
+		return Math.min(perRow, bars - index / perRow * perRow);
+	}
+
+	/**
+	 * @return the width of this many bars side by side
+	 */
+	static int rowWidth(int barWidth, int columns, int spacing)
+	{
+		return barWidth * columns + spacing * (columns - 1);
+	}
+
+	/**
+	 * @return the width of each bar in a frame, however narrow
+	 */
+	static int columnWidth(int frameWidth, int columns, int spacing)
+	{
+		return Math.max(1, (frameWidth - spacing * (columns - 1)) / columns);
+	}
+
+	/**
+	 * @return the bar width that best fills a frame of the given width, within the limits
+	 */
+	static int fittedBarWidth(int frameWidth, int columns, int spacing)
+	{
+		return clamp((int) Math.round((frameWidth - spacing * (columns - 1)) / (double) columns), MIN_BAR_WIDTH,
+			MAX_BAR_WIDTH);
 	}
 
 	private static int clamp(int value, int min, int max)

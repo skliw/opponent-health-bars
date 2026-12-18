@@ -2,7 +2,9 @@ package com.opponenthealthbars;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class PreviewBarsTest
@@ -15,6 +17,12 @@ public class PreviewBarsTest
 	{
 		@Override
 		public boolean gameColors()
+		{
+			return false;
+		}
+
+		@Override
+		public boolean showExtraBar()
 		{
 			return false;
 		}
@@ -34,6 +42,8 @@ public class PreviewBarsTest
 
 		assertNull(PreviewBars.sample(PreviewBars.SHIELD_SAMPLE, GAME_LOOK_OFF).getSpecialHealthColor());
 		assertEquals(0, PreviewBars.sample(0, GAME_LOOK_OFF).getGameMarkers().length);
+		assertTrue(PreviewBars.sample(0, DEFAULTS).hasExtraBar());
+		assertFalse(PreviewBars.sample(0, GAME_LOOK_OFF).hasExtraBar());
 	}
 
 	@Test

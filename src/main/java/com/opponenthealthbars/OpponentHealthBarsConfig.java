@@ -216,11 +216,21 @@ public interface OpponentHealthBarsConfig extends Config
 		return 2;
 	}
 
-	@ConfigItem(keyName = "layout", name = "Layout", description = "Bars side by side across, or standing upright",
+	@ConfigItem(keyName = "layout", name = "Layout", description = "Bars lying across, or standing upright",
 		position = 4, hidden = true)
 	default BarLayout layout()
 	{
 		return BarLayout.HORIZONTAL;
+	}
+
+	@Range(max = 10)
+	@ConfigItem(keyName = "barsPerRow", name = "Bars per row",
+		description = "How many bars go side by side before a new row starts. 0 is automatic: Horizontal stacks them,"
+			+ " Vertical puts them all in one row.",
+		position = 5, hidden = true)
+	default int barsPerRow()
+	{
+		return 0;
 	}
 
 	@ConfigItem(keyName = "growDirection", name = "New bars", description = "Where new bars appear", position = 5,
@@ -297,6 +307,14 @@ public interface OpponentHealthBarsConfig extends Config
 	default int borderWidth()
 	{
 		return 1;
+	}
+
+	@ConfigItem(keyName = "showExtraBar", name = "Show second bar",
+		description = "Show the second bar some bosses have under their health, such as a charge bar", position = 8,
+		hidden = true)
+	default boolean showExtraBar()
+	{
+		return true;
 	}
 
 	@Alpha

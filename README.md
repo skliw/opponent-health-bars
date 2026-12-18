@@ -1,6 +1,6 @@
 # Opponent Health Bars
 
-**Version 2.0.0 (in development)**
+**Version 2.1.0**
 
 Customizable health bars for the NPCs, bosses and players you're fighting. Replaces both the built-in
 **Opponent Information** overlay and the game's boss health bar. Turn off Opponent Information when using this.
@@ -19,7 +19,8 @@ Customizable health bars for the NPCs, bosses and players you're fighting. Repla
   damage and breakpoints. The side panel (health bar icon) holds themes, colours and shape, a click-to-place text
   picker, size and layout, and queued damage colours. Both have Preview, which follows every change live.
 - **Resizable frame.** Hold Alt and drag the frame to move it, or its edge to resize; every bar scales together.
-- **Styles:** Old School, Modern, Slim or Segmented bars, solid or gradient colours, and bars across or upright.
+- **Styles:** Old School, Modern, Slim or Segmented bars, solid or gradient colours, and bars across or upright. Bars per
+  row puts them side by side instead of stacked.
 - **Text positions:** put the `*` hit marker, name, combat level and HP above, inside or below the bar, on the
   left, centre or right, or hide them. The game's fonts or any installed font, with separate sizes for HP and the
   rest. Names that don't fit are shortened with "...", or the frame can grow or the text shrink to fit.
@@ -28,7 +29,7 @@ Customizable health bars for the NPCs, bosses and players you're fighting. Repla
   the Chambers of Xeric, Theatre of Blood, Tombs of Amascut and Fractured Archive, and bonus XP for hitting players.
 - **Party queued damage:** see party members' queued damage too, each in their own colour, when they run the
   plugin. Queued damage can also show as a number anywhere around the bar.
-- **Extra boss bars:** shows the second bar some bosses have under their HP, such as a charge bar.
+- **Extra boss bars:** shows the second bar some bosses have under their HP, such as a charge bar. Turn it off with Show second bar.
 - **Breakpoints:** split the bar at phase thresholds. Use an NPC ID instead of a name to give one phase of a boss its
   own:
 

@@ -42,8 +42,8 @@ final class PreviewBars
 			.boss(boss)
 			.engaged(index % 2 == 0)
 			// The boss shows the second bar and the game's phase markers, as a real boss bar can
-			.extraCurrent(boss ? 3 : 0)
-			.extraMax(boss ? 5 : 0)
+			.extraCurrent(boss && config.showExtraBar() ? 3 : 0)
+			.extraMax(boss && config.showExtraBar() ? 5 : 0)
 			.gameMarkers(boss && config.gameMarkers() ? PREVIEW_MARKERS : Breakpoints.NONE)
 			.specialHealthColor(shield && config.gameColors() ? SpecialBars.SHIELD : null)
 			// Every other sample shows queued damage so its colour can be previewed

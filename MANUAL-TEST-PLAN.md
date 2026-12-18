@@ -50,6 +50,14 @@ runs with debug logging; boss bar details are logged as lines starting `Boss bar
       plugin list adds or removes a second note at once.
 - [ ] Alt-resize the frame: Width and Height in the panel change to match. Typing a Width or Height resizes
       the frame.
+- [ ] Bars per row (side panel, under Layout): at 0 (the default) the bars stack as before, as at 1. At 2 with Max bars 4, Preview shows a 2 by 2
+      grid; at 4, one row. Each bar keeps the set Width. ★
+- [ ] With Bars per row above 1: a lone bar, or a row that isn't full, is centred; New bars "Above / left" fills rows from
+      the bottom; resizing the frame with Alt changes Width for every bar and doesn't jump afterwards; Grow to fit text
+      works; text above and below the bars doesn't overlap the next row.
+- [ ] Bars per row in the Vertical layout: 0 is one row, as before; 2 with Max bars 4 is two rows of two upright bars, the
+      first row on top ("Above / left": at the bottom, first bar on the right); 1 is a single column. Resizing with Alt
+      works. ★
 - [ ] Layout Vertical: bars stand side by side and fill from the bottom; text reads upwards. New bars, Spacing,
       Grow to fit text and Shrink text to fit all work.
 
@@ -69,6 +77,8 @@ runs with debug logging; boss bar details are logged as lines starting `Boss bar
 - [ ] Bosses whose game bar shows dividers: our bar shows them too as breakpoints, unless you've set breakpoints for
       that boss. Untick **Game's phase markers**: they go.
 - [ ] The HP text stays centred on the whole bar when the second bar shows.
+- [ ] Show second bar (side panel, under Border width) off: the health takes the whole bar height, on real bosses, the
+      Dagon'hai and the Preview boss. Charge-only phases, totems, swords and Smork's bar still show.
 
 ## 4. Special overhead bars (new)
 

@@ -22,7 +22,7 @@ import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
 /**
- * The frame holding the health bars: a movable, resizable overlay with the bars in order.
+ * The frame holding the health bars: a movable, resizable overlay with the bars in order, stacked or in rows.
  * <p>
  * The frame's size is saved by RuneLite like any overlay's. The width and bar height settings mirror it: dragging
  * the frame updates them, and changing them resizes the frame.
@@ -92,14 +92,19 @@ class HealthBarsOverlay extends Overlay
 		BarAppearance appearance = plugin.getAppearance();
 		int spacing = config.barSpacing();
 		FrameLayout.SlotSpec spec = slotSpec(graphics, appearance);
-		List<FrameLayout.SlotSpec> reserved = Collections.nCopies(config.multiCombat() ? config.maxBars() : 1, spec);
-
 		boolean vertical = config.layout() == BarLayout.VERTICAL;
-		Dimension frame = syncFrameSize(reserved, spacing, vertical);
+		int count = config.multiCombat() ? config.maxBars() : 1;
+		int perRow = FrameLayout.barsPerRow(config.barsPerRow(), count, vertical);
+		int rows = FrameLayout.rows(count, perRow);
+		// A vertical frame is turned on its side, so there a slot holds bars above one another
+		int columns = vertical ? rows : perRow;
+		List<FrameLayout.SlotSpec> reserved = Collections.nCopies(vertical ? perRow : rows, spec);
+
+		Dimension frame = syncFrameSize(reserved, columns, spacing, vertical);
 		noticeMove();
 		if (config.growToFit())
 		{
-			frame = grown(graphics, bars, appearance, spec, reserved, frame, spacing, vertical);
+			frame = grown(graphics, bars, appearance, spec, reserved, frame, columns, spacing, vertical);
 		}
 		if (vertical)
 		{
@@ -110,7 +115,7 @@ class HealthBarsOverlay extends Overlay
 			{
 				turned.translate(0, frame.height);
 				turned.rotate(-Math.PI / 2);
-				renderHorizontal(turned, bars, appearance, spec, reserved, swap(frame), spacing);
+				renderHorizontal(turned, bars, appearance, spec, reserved, swap(frame), columns, spacing);
 			}
 			finally
 			{
@@ -119,7 +124,7 @@ class HealthBarsOverlay extends Overlay
 		}
 		else
 		{
-			renderHorizontal(graphics, bars, appearance, spec, reserved, frame, spacing);
+			renderHorizontal(graphics, bars, appearance, spec, reserved, frame, columns, spacing);
 		}
 		if (preview)
 		{
@@ -150,18 +155,33 @@ class HealthBarsOverlay extends Overlay
 	}
 
 	private void renderHorizontal(Graphics2D graphics, List<BarData> bars, BarAppearance appearance,
-		FrameLayout.SlotSpec spec, List<FrameLayout.SlotSpec> reserved, Dimension frame, int spacing)
+		FrameLayout.SlotSpec spec, List<FrameLayout.SlotSpec> reserved, Dimension frame, int columns,
+		int spacing)
 	{
 		int unit = FrameLayout.unitHeight(frame.height, spacing, reserved);
 		int barHeight = FrameLayout.barHeight(unit, spec.getWeight());
 		int slotHeight = FrameLayout.slotHeight(spec, unit);
+		int barWidth = FrameLayout.columnWidth(frame.width, columns, spacing);
 		boolean up = config.growDirection() == GrowDirection.UP;
+		boolean vertical = config.layout() == BarLayout.VERTICAL;
+		int perRow = vertical ? reserved.size() : columns;
+		int rows = vertical ? columns : reserved.size();
 
-		int cursor = 0;
-		for (BarData bar : bars)
+		for (int i = 0; i < bars.size(); i++)
 		{
+			BarData bar = bars.get(i);
+			Point cell = FrameLayout.cell(i, perRow, rows, vertical, up);
+			int left = cell.x * (barWidth + spacing);
+			int cursor = cell.y * (slotHeight + spacing);
+			if (config.barsPerRow() > 0)
+			{
+				// A row that isn't full sits in the middle of the frame
+				int empty = perRow - FrameLayout.barsInRow(i, bars.size(), perRow);
+				left += vertical ? 0 : empty * (barWidth + spacing) / 2;
+				cursor += vertical ? empty * (slotHeight + spacing) / 2 : 0;
+			}
 			int slotTop = up ? frame.height - cursor - slotHeight : cursor;
-			barBounds.setBounds(0, slotTop + spec.getTextAbove(), frame.width, barHeight);
+			barBounds.setBounds(left, slotTop + spec.getTextAbove(), barWidth, barHeight);
 			Composite before = graphics.getComposite();
 			if (bar.getDiedAt() > 0 && config.barDeath() == DeathMode.FADE)
 			{
@@ -177,8 +197,6 @@ class HealthBarsOverlay extends Overlay
 			{
 				graphics.setComposite(before);
 			}
-
-			cursor += slotHeight + spacing;
 		}
 	}
 
@@ -187,11 +205,13 @@ class HealthBarsOverlay extends Overlay
 	 * and so dragging, stay as set, and the frame goes back once the text fits.
 	 */
 	private static Dimension grown(Graphics2D graphics, List<BarData> bars, BarAppearance appearance,
-		FrameLayout.SlotSpec spec, List<FrameLayout.SlotSpec> reserved, Dimension frame, int spacing, boolean vertical)
+		FrameLayout.SlotSpec spec, List<FrameLayout.SlotSpec> reserved, Dimension frame, int columns,
+		int spacing, boolean vertical)
 	{
 		Dimension horizontal = vertical ? swap(frame) : frame;
 		int unit = FrameLayout.unitHeight(horizontal.height, spacing, reserved);
-		int width = horizontal.width;
+		int barWidth = FrameLayout.columnWidth(horizontal.width, columns, spacing);
+		int width = barWidth;
 		int neededUnit = unit;
 		for (BarData bar : bars)
 		{
@@ -199,11 +219,11 @@ class HealthBarsOverlay extends Overlay
 			width = Math.max(width, fit.width);
 			neededUnit = Math.max(neededUnit, (int) Math.ceil(fit.height / Math.max(0.01, spec.getWeight())));
 		}
-		if (width == horizontal.width && neededUnit == unit)
+		if (width == barWidth && neededUnit == unit)
 		{
 			return frame;
 		}
-		Dimension bigger = FrameLayout.frameSize(width, neededUnit, spacing, reserved);
+		Dimension bigger = FrameLayout.frameSize(FrameLayout.rowWidth(width, columns, spacing), neededUnit, spacing, reserved);
 		bigger.height = Math.max(bigger.height, horizontal.height);
 		return vertical ? swap(bigger) : bigger;
 	}
@@ -211,10 +231,11 @@ class HealthBarsOverlay extends Overlay
 	/**
 	 * Keeps the frame size and the size settings in step, and returns the frame size to draw at.
 	 */
-	private Dimension syncFrameSize(List<FrameLayout.SlotSpec> reserved, int spacing, boolean vertical)
+	private Dimension syncFrameSize(List<FrameLayout.SlotSpec> reserved, int columns, int spacing, boolean vertical)
 	{
 		// Sizes are worked out as a horizontal frame; a vertical frame is the same turned on its side
-		Dimension horizontal = FrameLayout.frameSize(config.barWidth(), config.barHeight(), spacing, reserved);
+		Dimension horizontal = FrameLayout.frameSize(FrameLayout.rowWidth(config.barWidth(), columns, spacing),
+			config.barHeight(), spacing, reserved);
 		Dimension expected = vertical ? swap(horizontal) : horizontal;
 		Dimension current = getPreferredSize();
 
@@ -228,7 +249,7 @@ class HealthBarsOverlay extends Overlay
 			// The user dragged the frame: work out the new size and save it
 			plugin.markDragHintSeen();
 			Dimension dragged = vertical ? swap(current) : current;
-			int width = FrameLayout.frameWidth(dragged.width);
+			int width = FrameLayout.fittedBarWidth(dragged.width, columns, spacing);
 			int unit = FrameLayout.unitHeight(dragged.height, spacing, reserved);
 			syncedSize = new Dimension(current);
 			saveSize(width, unit);

@@ -198,6 +198,9 @@ class StylePanel extends PluginPanel
 		colorRow(body, "Missing health", "backgroundColor", config::backgroundColor, false, null);
 		colorRow(body, "Border", "borderColor", config::borderColor, false, null);
 		intRow(body, "Border width", "borderWidth", 0, 6, config::borderWidth, "Border thickness in pixels");
+		checkRow(body, "Show second bar", "showExtraBar", config::showExtraBar,
+			"Show the second bar some bosses have under their health, such as a charge bar. A boss or phase with only a"
+				+ " charge bar still shows it.");
 		colorRow(body, "Second bar", "extraBarColor", config::extraBarColor, false,
 			"Colour of the second bar some bosses have under their health, such as a charge bar");
 		intRow(body, "Second bar height %", "extraBarHeight", BarRenderer.MIN_EXTRA_BAR_PERCENT,
@@ -214,13 +217,16 @@ class StylePanel extends PluginPanel
 			"Show the dividers the game draws on a boss's health bar, unless you've set breakpoints for it");
 		// Size and layout
 		intRow(body, "Width", OpponentHealthBarsConfig.BAR_WIDTH_KEY, FrameLayout.MIN_BAR_WIDTH,
-			FrameLayout.MAX_BAR_WIDTH, config::barWidth, "Width of the bars; also set by resizing the frame with Alt held");
+			FrameLayout.MAX_BAR_WIDTH, config::barWidth, "Width of each bar; also set by resizing the frame with Alt held");
 		intRow(body, "Height", OpponentHealthBarsConfig.BAR_HEIGHT_KEY, FrameLayout.MIN_BAR_HEIGHT,
 			FrameLayout.MAX_BAR_HEIGHT, config::barHeight,
 			"Height of each bar; also set by resizing the frame with Alt held");
 		intRow(body, "Spacing", "barSpacing", 0, 20, config::barSpacing, "Gap between bars in pixels");
 		enumRow(body, "Layout", "layout", BarLayout.values(), config::layout,
-			"Bars side by side across, or standing upright");
+			"Bars lying across, or standing upright");
+		intRow(body, "Bars per row", "barsPerRow", 0, 10, config::barsPerRow,
+			"How many bars go side by side before a new row starts. 0 is automatic: Horizontal stacks them, Vertical"
+				+ " puts them all in one row.");
 		enumRow(body, "New bars", "growDirection", GrowDirection.values(), config::growDirection,
 			"Where new bars appear");
 		checkRow(body, "Grow to fit text", "growToFit", config::growToFit,

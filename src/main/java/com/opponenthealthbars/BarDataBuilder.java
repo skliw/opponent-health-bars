@@ -231,7 +231,7 @@ class BarDataBuilder
 				.partyQueued(Collections.emptyList())
 				.build();
 		}
-		boolean extra = bossBar.isExtraBarShowing();
+		boolean extra = config.showExtraBar() && bossBar.isExtraBarShowing();
 		return bar.currentHp(bossBar.getCurrentHp())
 			.maxHp(bossBar.getMaxHp())
 			.extraCurrent(extra ? bossBar.getExtraCurrent() : 0)
@@ -274,7 +274,7 @@ class BarDataBuilder
 	 */
 	private BarData withSharedSecondBar(BarData bar)
 	{
-		if (!bossBar.isExtraBarShowing())
+		if (!config.showExtraBar() || !bossBar.isExtraBarShowing())
 		{
 			return bar;
 		}
