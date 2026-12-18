@@ -33,6 +33,7 @@ class HealthBarsOverlay extends Overlay
 	static final String OVERLAY_NAME = "opponenthealthbars.group.default";
 	static final String DRAG_HINT = "Hold Alt to move or resize";
 	static final String PANEL_HINT = "Change the look in the side panel (health bar icon)";
+	static final String PANEL_HIDDEN_HINT = "To change the look, turn on Show side panel in the settings";
 
 	private static final Color OUTLINE = new Color(255, 255, 255, 120);
 	private static final Color WARNING = new Color(255, 120, 90);
@@ -289,7 +290,7 @@ class HealthBarsOverlay extends Overlay
 		}
 		if (!plugin.isStylePanelOpen())
 		{
-			drawShadowed(graphics, PANEL_HINT, 0, y, new Color(150, 200, 255));
+			drawShadowed(graphics, config.showSidePanel() ? PANEL_HINT : PANEL_HIDDEN_HINT, 0, y, new Color(150, 200, 255));
 			y += metrics.getHeight();
 		}
 		for (String warning : plugin.getSetupWarnings())

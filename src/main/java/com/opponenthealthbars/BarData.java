@@ -27,6 +27,8 @@ class BarData
 	boolean hitpointsEstimated;
 	/** On the game's boss bar. */
 	boolean boss;
+	/** Shows whatever the maximum number of bars: a raid boss, with "Always show in raids" on. */
+	boolean alwaysShow;
 	/** Another player (PvP). */
 	boolean player;
 	/** The player's current target. */

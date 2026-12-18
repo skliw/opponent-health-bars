@@ -54,7 +54,9 @@ final class BarTextPainter
 	{
 		int clamped = Math.max(MIN_TEXT_SIZE, Math.min(MAX_TEXT_SIZE, size));
 		Font base = baseFont(appearance);
-		return FONTS.computeIfAbsent(base.getName() + ':' + clamped, k -> base.deriveFont(Font.PLAIN, (float) clamped));
+		// RuneScape and RuneScape Bold share a name and differ only in style, so the style has to be kept, and be in the key
+		return FONTS.computeIfAbsent(base.getName() + ':' + base.getStyle() + ':' + clamped,
+			k -> base.deriveFont((float) clamped));
 	}
 
 	private static Font baseFont(BarAppearance appearance)

@@ -195,6 +195,38 @@ class OpponentTracker
 		opponent.engage(tickCount);
 	}
 
+	/**
+	 * Show this NPC's bar for now, whether or not anyone is fighting it.
+	 */
+	void keepShowing(NPC npc)
+	{
+		TrackedOpponent opponent = opponents.computeIfAbsent(npc, a -> new TrackedOpponent(a, tickCount));
+		opponent.markAttacked();
+		opponent.engage(tickCount);
+	}
+
+	boolean isTracked(NPC npc)
+	{
+		return opponents.containsKey(npc);
+	}
+
+	boolean isTrackedDead(NPC npc)
+	{
+		TrackedOpponent opponent = opponents.get(npc);
+		return opponent != null && opponent.getDiedAt() != 0;
+	}
+
+	/**
+	 * Drop what is known about this NPC if it was dead, so it starts afresh.
+	 */
+	void forgetDead(NPC npc)
+	{
+		if (isTrackedDead(npc))
+		{
+			opponents.remove(npc);
+		}
+	}
+
 	void onDespawn(Actor actor)
 	{
 		opponents.remove(actor);

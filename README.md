@@ -38,6 +38,9 @@ Yama: 66, 33
 12345: 50
 ```
 
+- **Always show in raids** (off by default): keeps the main bosses' bars up in the Chambers of Xeric and Theatre of
+  Blood while they are nearby, even when you aren't attacking. Tombs of Amascut and Fractured Archive bosses already
+  stay up, as long as the game's boss health bar setting is on.
 - **NPC lists:** only show, or never show, bars for listed NPCs. Type names, NPC IDs, `*` wildcards (`Vasa*`) or
   `/regex/`, one per line or comma separated.
 - **Preview** shows sample bars so you can place and style them outside combat.

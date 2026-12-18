@@ -32,6 +32,6 @@ final class KnownBosses
 
 	static boolean isBoss(NPC npc)
 	{
-		return npc != null && IDS.contains(npc.getId());
+		return npc != null && (IDS.contains(npc.getId()) || RaidBosses.isBoss(npc.getId()));
 	}
 }

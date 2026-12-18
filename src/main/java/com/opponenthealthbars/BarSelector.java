@@ -61,7 +61,29 @@ final class BarSelector
 			return Collections.singletonList(chosen.get(0));
 		}
 		chosen.sort(BarDataBuilder.comparator(sortMode));
-		return chosen.size() > maxBars ? new ArrayList<>(chosen.subList(0, maxBars)) : chosen;
+		return cap(chosen, maxBars);
+	}
+
+	/**
+	 * Keep the first bars up to the maximum, in order, making room for those that always show. Only if there are more of
+	 * those than the maximum do they go over it.
+	 */
+	private static List<BarData> cap(List<BarData> bars, int maxBars)
+	{
+		if (bars.size() <= maxBars)
+		{
+			return bars;
+		}
+		int others = maxBars - (int) bars.stream().filter(BarData::isAlwaysShow).count();
+		List<BarData> kept = new ArrayList<>();
+		for (BarData bar : bars)
+		{
+			if (bar.isAlwaysShow() || others-- > 0)
+			{
+				kept.add(bar);
+			}
+		}
+		return kept;
 	}
 
 	private static boolean matches(BarData bar, TrackMode mode)

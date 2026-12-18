@@ -13,6 +13,9 @@ runs with debug logging; boss bar details are logged as lines starting `Boss bar
 - [ ] RuneLite's settings for the plugin show Replace game's boss bar and Preview (no
       separate Health bars switch), then the sections Styling, Which opponents, Queued damage and Breakpoints (closed).
       Every setting name fits without being cut off.
+- [ ] Show side panel is at the top, under Preview, and on by default. Turning it off removes the
+      sidebar icon at once, also while the panel is open, and keeps the look; turning it on brings the icon back (one
+      icon, also after toggling a few times or restarting the plugin). With it off, the Preview note names the setting.
 - [ ] Styling holds only a note pointing to the side panel. Queued damage has only the three on/off settings;
       Breakpoints has only the list.
 - [ ] The sidebar has a health bar icon. Its panel has Preview, Reset style, and the sections Theme, Shape, size
@@ -209,3 +212,13 @@ Compare the queued number with the hitsplat that lands:
 
 - [ ] Turn the plugin off: the frame vanishes and the game's boss bar comes back. Turn it back on: everything returns.
 - [ ] Hop worlds and log out / in: no stale bars or queued damage.
+
+## Always show in raids (new)
+
+- [ ] Off (default): raid bosses' bars leave after Keep bars for, as before.
+- [ ] On, Chambers of Xeric: Tekton, Vasa, Vespula, Vanguards, Muttadiles, the Ice demon and Olm (head and hands) get a
+      bar as soon as they are nearby, and keep it while you don't attack. Mystics, shamans and guardians don't.
+- [ ] On, Theatre of Blood: Maiden, Bloat, the Nylocas boss, Sotetseg (maze included), Xarpus (once he fights) and
+      Verzik's three phases keep their bars. After each Verzik phase the next one starts at full, not at 0%.
+- [ ] A dead boss's bar leaves as set by On death and doesn't come back.
+- [ ] Never show bars for still hides a raid boss. With Max bars at 2 and Sort by lowest HP, the boss still shows.

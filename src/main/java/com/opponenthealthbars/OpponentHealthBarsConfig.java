@@ -21,6 +21,7 @@ public interface OpponentHealthBarsConfig extends Config
 	String BREAKPOINTS_KEY = "breakpoints";
 	String KEEP_BARS_KEY = "keepBarsSeconds";
 	int DEFAULT_KEEP_BARS_SECONDS = 3;
+	String SHOW_SIDE_PANEL_KEY = "showSidePanel";
 	String BAR_DENY_KEY = "barDenyList";
 	// NPCs nobody wants bars for, such as the Jewelled Crab: players hit it for mining, not to fight it
 	String DEFAULT_DENY_LIST = "Jewelled Crab*";
@@ -57,6 +58,14 @@ public interface OpponentHealthBarsConfig extends Config
 	default boolean preview()
 	{
 		return false;
+	}
+
+	@ConfigItem(keyName = SHOW_SIDE_PANEL_KEY, name = "Show side panel",
+		description = "Show the health bar icon in RuneLite's sidebar. Turn off once the bars look how you want; the look"
+			+ " is kept.", position = 4)
+	default boolean showSidePanel()
+	{
+		return true;
 	}
 
 	// Styling: edited in the side panel; the settings below that are hidden here are edited there too
@@ -99,15 +108,23 @@ public interface OpponentHealthBarsConfig extends Config
 	}
 
 	@ConfigItem(keyName = "showPartyTargets", name = "Party's opponents",
-		description = "Also give a bar to NPCs that RuneLite party members are fighting", position = 4,
+		description = "Also give a bar to NPCs that RuneLite party members are fighting", position = 5,
 		section = OPPONENTS)
 	default boolean showPartyTargets()
 	{
 		return true;
 	}
 
+	@ConfigItem(keyName = "alwaysShowRaidBosses", name = "Always show in raids",
+		description = "Keep the main raid bosses' bars up while they are nearby, even when you aren't attacking them",
+		position = 4, section = OPPONENTS)
+	default boolean alwaysShowRaidBosses()
+	{
+		return false;
+	}
+
 	@ConfigItem(keyName = "showPlayers", name = "Players",
-		description = "Also give a bar to players you fight, where the game lets you attack players", position = 5,
+		description = "Also give a bar to players you fight, where the game lets you attack players", position = 6,
 		section = OPPONENTS)
 	default boolean showPlayers()
 	{
@@ -115,7 +132,7 @@ public interface OpponentHealthBarsConfig extends Config
 	}
 
 	@ConfigItem(keyName = "lookupPlayerHp", name = "Look up player HP",
-		description = "Look up opponents' Hitpoints level on the hiscores, to show their HP in numbers", position = 6,
+		description = "Look up opponents' Hitpoints level on the hiscores, to show their HP in numbers", position = 7,
 		section = OPPONENTS)
 	default boolean lookupPlayerHp()
 	{
@@ -123,7 +140,7 @@ public interface OpponentHealthBarsConfig extends Config
 	}
 
 	@ConfigItem(keyName = "sortMode", name = "Sort by", description = "Order of the bars, with Multi Opponent Bars on",
-		position = 7, section = OPPONENTS)
+		position = 8, section = OPPONENTS)
 	default SortMode sortMode()
 	{
 		return SortMode.BOSSES_FIRST;
@@ -132,14 +149,14 @@ public interface OpponentHealthBarsConfig extends Config
 	@Range(min = 1, max = 60)
 	@Units(Units.SECONDS)
 	@ConfigItem(keyName = KEEP_BARS_KEY, name = "Keep bars for",
-		description = "How long a bar stays after you stop fighting", position = 8, section = OPPONENTS)
+		description = "How long a bar stays after you stop fighting", position = 9, section = OPPONENTS)
 	default int keepBarsSeconds()
 	{
 		return DEFAULT_KEEP_BARS_SECONDS;
 	}
 
 	@ConfigItem(keyName = "barDeath", name = "On death", description = "When an opponent dies: fade the bar out, hide"
-		+ " it at once, or keep it at 0% until it times out", position = 9, section = OPPONENTS)
+		+ " it at once, or keep it at 0% until it times out", position = 10, section = OPPONENTS)
 	default DeathMode barDeath()
 	{
 		return DeathMode.KEEP;
@@ -148,7 +165,7 @@ public interface OpponentHealthBarsConfig extends Config
 	@Range(min = 100, max = 5000)
 	@Units(Units.MILLISECONDS)
 	@ConfigItem(keyName = "barFadeMs", name = "Fade time", description = "How long a dead opponent's bar takes to fade"
-		+ " out", position = 10, section = OPPONENTS)
+		+ " out", position = 11, section = OPPONENTS)
 	default int barFadeMs()
 	{
 		return 1000;
@@ -156,14 +173,14 @@ public interface OpponentHealthBarsConfig extends Config
 
 	@ConfigItem(keyName = "barAllowList", name = "Only show bars for",
 		description = NpcFilter.HELP + ". Empty shows everyone.",
-		position = 11, section = OPPONENTS)
+		position = 12, section = OPPONENTS)
 	default String barAllowList()
 	{
 		return "";
 	}
 
 	@ConfigItem(keyName = BAR_DENY_KEY, name = "Never show bars for",
-		description = NpcFilter.HELP, position = 12,
+		description = NpcFilter.HELP, position = 13,
 		section = OPPONENTS)
 	default String barDenyList()
 	{

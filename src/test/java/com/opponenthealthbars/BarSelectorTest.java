@@ -51,6 +51,18 @@ public class BarSelectorTest
 	}
 
 	@Test
+	public void alwaysShownBarsSurviveTheMaximum()
+	{
+		List<BarData> bars = Arrays.asList(BarData.builder().name("A").currentHp(1).maxHp(10).build(),
+			BarData.builder().name("B").currentHp(2).maxHp(10).build(),
+			BarData.builder().name("Olm").currentHp(10).maxHp(10).boss(true).alwaysShow(true).build());
+		List<BarData> selected = BarSelector.select(bars, true, TrackMode.BOTH, SortMode.LOWEST_HP, 2);
+		assertEquals(2, selected.size());
+		assertEquals("A", selected.get(0).getName());
+		assertEquals("Olm", selected.get(1).getName());
+	}
+
+	@Test
 	public void secondsBecomeTicks()
 	{
 		assertEquals(9, BarSelector.secondsToTicks(5));

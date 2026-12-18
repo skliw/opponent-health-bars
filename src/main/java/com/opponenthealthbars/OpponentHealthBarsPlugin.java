@@ -28,7 +28,9 @@ import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.InteractingChanged;
+import net.runelite.api.events.NpcChanged;
 import net.runelite.api.events.NpcDespawned;
+import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.PlayerDespawned;
 import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.ScriptPreFired;
@@ -40,6 +42,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginChanged;
+import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.party.WSClient;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -112,6 +115,9 @@ public class OpponentHealthBarsPlugin extends Plugin
 	private ChargeTracker chargeTracker;
 
 	@Inject
+	private RaidBosses raidBosses;
+
+	@Inject
 	private NpcHitpoints npcHitpoints;
 
 	@Inject
@@ -122,6 +128,7 @@ public class OpponentHealthBarsPlugin extends Plugin
 
 	private StylePanel stylePanel;
 	private NavigationButton navigationButton;
+	private boolean navigationShown;
 
 	// Whether the side panel is showing, so Preview can point to it when it is not
 	@Getter(AccessLevel.PACKAGE)
@@ -174,12 +181,13 @@ public class OpponentHealthBarsPlugin extends Plugin
 			.priority(7)
 			.panel(stylePanel)
 			.build();
-		clientToolbar.addNavigation(navigationButton);
+		updateNavigation();
 
 		warnedGameSetting = false;
 		clientThread.invoke(this::warnIfGameSettingOff);
 		tippedOpponentInfo = false;
 		clientThread.invoke(this::tipIfOpponentInfoOn);
+		clientThread.invoke(this::findRaidBosses);
 	}
 
 	@Override
@@ -190,6 +198,7 @@ public class OpponentHealthBarsPlugin extends Plugin
 		overlay = null;
 		clientToolbar.removeNavigation(navigationButton);
 		navigationButton = null;
+		navigationShown = false;
 		stylePanel = null;
 		stylePanelOpen = false;
 
@@ -200,6 +209,7 @@ public class OpponentHealthBarsPlugin extends Plugin
 			bossBar.restore();
 			estimator.clear();
 			chargeTracker.clear();
+			raidBosses.clear();
 			tobBossBar.restore();
 			queuedDamage.reset();
 			partyQueuedDamage.clear();
@@ -228,6 +238,37 @@ public class OpponentHealthBarsPlugin extends Plugin
 		return config.dragHintSeen();
 	}
 
+	/**
+	 * Show or hide the side panel's icon, as set.
+	 */
+	private synchronized void updateNavigation()
+	{
+		boolean show = config.showSidePanel();
+		if (navigationButton == null || show == navigationShown)
+		{
+			return;
+		}
+		navigationShown = show;
+		if (show)
+		{
+			clientToolbar.addNavigation(navigationButton);
+		}
+		else
+		{
+			clientToolbar.removeNavigation(navigationButton);
+			stylePanelOpen = false;
+		}
+	}
+
+	/**
+	 * Profiles have their own settings.
+	 */
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+		updateNavigation();
+	}
+
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
@@ -241,6 +282,10 @@ public class OpponentHealthBarsPlugin extends Plugin
 			stylePanel.settingChanged(event.getKey());
 		}
 		appearance = BarAppearance.from(config);
+		if (OpponentHealthBarsConfig.SHOW_SIDE_PANEL_KEY.equals(event.getKey()))
+		{
+			updateNavigation();
+		}
 		loadLists();
 		partyQueuedDamage.setSharing(config.shareQueuedDamage());
 		if (OpponentHealthBarsConfig.BREAKPOINTS_KEY.equals(event.getKey()))
@@ -262,6 +307,7 @@ public class OpponentHealthBarsPlugin extends Plugin
 				bars = Collections.emptyList();
 				estimator.clear();
 				chargeTracker.clear();
+				raidBosses.clear();
 				break;
 			case LOGGED_IN:
 				warnIfGameSettingOff();
@@ -313,6 +359,10 @@ public class OpponentHealthBarsPlugin extends Plugin
 	public void onGameTick(GameTick event)
 	{
 		tracker.onGameTick(BarSelector.secondsToTicks(config.keepBarsSeconds()));
+		if (config.alwaysShowRaidBosses())
+		{
+			raidBosses.keepShowing();
+		}
 		estimator.onGameTick();
 		chargeTracker.onGameTick(tracker.getOpponents());
 		queuedDamage.onGameTick();
@@ -344,12 +394,43 @@ public class OpponentHealthBarsPlugin extends Plugin
 		}
 	}
 
+	/**
+	 * Find raid bosses already nearby when the plugin is turned on; after that, spawns are enough.
+	 */
+	private void findRaidBosses()
+	{
+		if (client.getGameState() != GameState.LOGGED_IN || client.getTopLevelWorldView() == null)
+		{
+			return;
+		}
+		for (NPC npc : client.getTopLevelWorldView().npcs())
+		{
+			if (npc != null)
+			{
+				raidBosses.onSpawn(npc);
+			}
+		}
+	}
+
+	@Subscribe
+	public void onNpcSpawned(NpcSpawned event)
+	{
+		raidBosses.onSpawn(event.getNpc());
+	}
+
+	@Subscribe
+	public void onNpcChanged(NpcChanged event)
+	{
+		raidBosses.onChanged(event.getNpc(), config.alwaysShowRaidBosses());
+	}
+
 	@Subscribe
 	public void onNpcDespawned(NpcDespawned event)
 	{
 		tracker.onDespawn(event.getNpc());
 		estimator.onDespawn(event.getNpc());
 		chargeTracker.onDespawn(event.getNpc());
+		raidBosses.onDespawn(event.getNpc());
 		queuedDamage.onDespawn(event.getNpc());
 		partyQueuedDamage.onDespawn(event.getNpc());
 	}
